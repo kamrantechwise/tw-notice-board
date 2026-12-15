@@ -1,9 +1,10 @@
 <?php
 
-use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
-use App\Http\Controllers\Admin\NoticeController;
+use App\Http\Controllers\Admin\ItemController;
+use App\Http\Controllers\Admin\SectionController;
 use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\Admin\UrgentBannerController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\BoardController;
 use Illuminate\Support\Facades\Route;
@@ -25,11 +26,14 @@ Route::post('/logout', [LoginController::class, 'destroy'])
 Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     Route::get('/', DashboardController::class)->name('dashboard');
 
-    Route::resource('notices', NoticeController::class)->except(['show']);
-    Route::get('categories', [CategoryController::class, 'index'])->name('categories.index');
-    Route::post('categories', [CategoryController::class, 'store'])->name('categories.store');
-    Route::put('categories/{category}', [CategoryController::class, 'update'])->name('categories.update');
-    Route::delete('categories/{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
+    Route::get('sections', [SectionController::class, 'index'])->name('sections.index');
+    Route::put('sections/{section}', [SectionController::class, 'update'])->name('sections.update');
+    Route::post('sections/{section}/toggle', [SectionController::class, 'toggle'])->name('sections.toggle');
+
+    Route::resource('items', ItemController::class)->except(['show']);
+
+    Route::get('banner', [UrgentBannerController::class, 'edit'])->name('banner.edit');
+    Route::put('banner', [UrgentBannerController::class, 'update'])->name('banner.update');
 
     Route::get('settings', [SettingController::class, 'edit'])->name('settings.edit');
     Route::put('settings', [SettingController::class, 'update'])->name('settings.update');

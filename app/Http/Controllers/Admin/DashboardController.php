@@ -3,8 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Category;
-use App\Models\Notice;
+use App\Models\BoardItem;
+use App\Models\BoardSection;
+use App\Models\UrgentBanner;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -12,11 +13,10 @@ class DashboardController extends Controller
     public function __invoke(): View
     {
         return view('admin.dashboard', [
-            'totalNotices' => Notice::count(),
-            'activeNotices' => Notice::published()->count(),
-            'urgentNotices' => Notice::published()->where('priority', 'urgent')->count(),
-            'categoriesCount' => Category::count(),
-            'recentNotices' => Notice::with('category')->latest()->take(6)->get(),
+            'sections' => BoardSection::orderBy('sort_order')->withCount('items')->get(),
+            'visibleCount' => BoardSection::where('is_visible', true)->count(),
+            'itemCount' => BoardItem::count(),
+            'activeBanner' => UrgentBanner::live()->latest('id')->first(),
         ]);
     }
 }
